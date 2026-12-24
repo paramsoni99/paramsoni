@@ -357,3 +357,137 @@ export const caseStudyPageQuery = `{
   },
   "relatedProjects": *[_type == "project" && slug.current != $slug && defined(slug.current)] | order(coalesce(order, 999) asc, _createdAt desc) [0...2] ${projectCardProjection}
 }`
+
+export const aboutPageQuery = `{
+  "settings": *[_type == "siteSettings"][0] {
+    name,
+    title,
+    tagline,
+    introduction,
+    bio,
+    about,
+    profileImage,
+    email,
+    location,
+    "resumeUrl": resumePdf.asset->url,
+    githubUrl,
+    linkedinUrl,
+    otherSocialUrls,
+    availability,
+    availabilityNote,
+    currentlyExploring
+  },
+  "education": *[_type == "education"] | order(coalesce(order, 999) asc, startDate desc) {
+    _id,
+    institution,
+    degree,
+    field,
+    startDate,
+    endDate,
+    current,
+    description,
+    institutionUrl,
+    order
+  },
+  "experience": *[_type == "experience"] | order(startDate desc) {
+    _id,
+    title,
+    company,
+    startDate,
+    endDate,
+    current,
+    location,
+    description,
+    logo,
+    type,
+    responsibilities,
+    achievements,
+    externalUrl
+  },
+  "socialLinks": *[_type == "socialLink"] | order(coalesce(order, 999) asc, platform asc) {
+    _id,
+    platform,
+    url,
+    icon,
+    label,
+    order
+  }
+}`
+
+export const credentialsPageQuery = `{
+  "settings": *[_type == "siteSettings"][0] {
+    name,
+    email,
+    "resumeUrl": resumePdf.asset->url,
+    githubUrl,
+    linkedinUrl
+  },
+  "socialLinks": *[_type == "socialLink"] | order(coalesce(order, 999) asc, platform asc) {
+    _id,
+    platform,
+    url,
+    icon,
+    label,
+    order
+  },
+  "education": *[_type == "education"] | order(coalesce(order, 999) asc, startDate desc) {
+    _id,
+    institution,
+    degree,
+    field,
+    startDate,
+    endDate,
+    current,
+    description,
+    institutionUrl,
+    order
+  },
+  "certificates": *[_type == "certificate"] | order(coalesce(order, 999) asc, issueDate desc) {
+    _id,
+    name,
+    issuer,
+    issueDate,
+    expirationDate,
+    credentialUrl,
+    credentialId,
+    description,
+    "certificateFileUrl": certificateFile.asset->url,
+    certificateImage,
+    order
+  },
+  "achievements": *[_type == "achievement"] | order(coalesce(order, 999) asc, date desc) {
+    _id,
+    title,
+    organization,
+    date,
+    category,
+    description,
+    proofUrl,
+    image,
+    order
+  }
+}`
+
+export const contactPageQuery = `{
+  "settings": *[_type == "siteSettings"][0] {
+    name,
+    title,
+    email,
+    location,
+    "resumeUrl": resumePdf.asset->url,
+    "resumeFilename": resumePdf.asset->originalFilename,
+    githubUrl,
+    linkedinUrl,
+    otherSocialUrls,
+    availability,
+    availabilityNote
+  },
+  "socialLinks": *[_type == "socialLink"] | order(coalesce(order, 999) asc, platform asc) {
+    _id,
+    platform,
+    url,
+    icon,
+    label,
+    order
+  }
+}`

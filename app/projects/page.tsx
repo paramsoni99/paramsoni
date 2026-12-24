@@ -17,6 +17,13 @@ export const metadata: Metadata = {
   title: 'Projects — Param Soni',
   description:
     'Selected archive of web applications, software engineering builds, and technical case studies.',
+  alternates: { canonical: '/projects' },
+  openGraph: {
+    title: 'Projects — Param Soni',
+    description:
+      'Selected archive of web applications, software engineering builds, and technical case studies.',
+    type: 'website',
+  },
 }
 
 const PROJECTS_PER_PAGE = 9
@@ -116,7 +123,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
         email={meta.settings?.email}
       />
 
-      <main className="flex-1 pt-28 md:pt-36 pb-20 md:pb-28">
+      <main id="main-content" className="flex-1 pt-28 md:pt-36 pb-20 md:pb-28">
         <EditorialContainer>
           {/* Editorial Archive Masthead */}
           <header className="mb-10 md:mb-14 editorial-grid gap-y-6 items-end">

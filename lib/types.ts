@@ -190,6 +190,7 @@ export interface SiteSettings {
   email?: string
   location?: string
   resumeUrl?: string
+  resumeFilename?: string
   githubUrl?: string
   linkedinUrl?: string
   otherSocialUrls?: OtherSocialUrl[]

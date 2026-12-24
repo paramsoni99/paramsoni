@@ -83,6 +83,7 @@ export default async function Home() {
   const ownerTitle = settings?.title || 'Full-Stack Developer'
   const ownerIntro = settings?.introduction || settings?.bio || null
   const aboutStatement = settings?.bio || settings?.introduction || null
+  const contactEmail = settings?.email || 'paramsoni.me@gmail.com'
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
@@ -92,7 +93,7 @@ export default async function Home() {
         email={settings?.email}
       />
 
-      <main>
+      <main id="main-content">
         {/* 00 — Hero */}
         <HeroSection
           name={ownerName}
@@ -137,7 +138,7 @@ export default async function Home() {
 
         {/* 07 — Contact */}
         <ContactBand
-          email={settings?.email}
+          email={contactEmail}
           availability={settings?.availability}
           availabilityNote={settings?.availabilityNote}
           githubUrl={settings?.githubUrl}
@@ -150,7 +151,7 @@ export default async function Home() {
       {/* Footer */}
       <SiteFooter
         name={ownerName}
-        email={settings?.email}
+        email={contactEmail}
         githubUrl={settings?.githubUrl}
         linkedinUrl={settings?.linkedinUrl}
         socialLinks={socialLinks}

@@ -301,7 +301,7 @@ export default async function ProjectCaseStudyPage({
         email={data?.settings?.email}
       />
 
-      <main className="flex-1 pt-28 md:pt-36 pb-20 md:pb-28">
+      <main id="main-content" className="flex-1 pt-28 md:pt-36 pb-20 md:pb-28">
         <EditorialContainer>
           {/* Back Breadcrumb */}
           <div className="mb-10">
