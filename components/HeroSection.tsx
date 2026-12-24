@@ -1,131 +1,181 @@
 'use client'
 
-import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ArrowDown } from 'lucide-react'
+import type { SanityImageSource } from '@sanity/image-url/lib/types/types'
+import type { SocialLink } from '@/lib/types'
+import { BinaryPortrait } from '@/components/home/BinaryPortrait'
+import { EditorialLinkButton } from '@/components/shared/EditorialPrimitives'
 
 interface HeroProps {
   name: string
   title: string
-  bio: string
-  tagline?: string
+  introduction?: string | null
+  tagline?: string | null
+  profileImage?: SanityImageSource | null
+  profileImageAlt?: string
+  socialLinks?: SocialLink[]
+  resumeUrl?: string | null
 }
 
-export function HeroSection({ name, title, bio, tagline }: HeroProps) {
+const EASE = [0.22, 1, 0.36, 1] as const
+
+export function HeroSection({
+  name,
+  title,
+  introduction,
+  tagline,
+  profileImage,
+  profileImageAlt,
+  socialLinks = [],
+  resumeUrl,
+}: HeroProps) {
+  const nameParts = name.trim().split(/\s+/)
+  const firstLine = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : name
+  const secondLine = nameParts.length > 1 ? nameParts[nameParts.length - 1] : null
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-8">
-      {/* Animated gradient background */}
-      <div className="absolute inset-0 -z-10">
-        <div
-          className="absolute inset-0 animate-gradient"
-          style={{
-            background:
-              'linear-gradient(135deg, var(--background), color-mix(in oklch, var(--accent) 8%, var(--background)), var(--background), color-mix(in oklch, var(--primary) 6%, var(--background)))',
-            backgroundSize: '400% 400%',
-          }}
-        />
+    <section className="relative pt-24 md:pt-28 lg:pt-32 pb-12 md:pb-16 min-h-[100svh] flex flex-col justify-between">
+      <div className="editorial-container flex-1 flex flex-col justify-center">
+        <div className="editorial-grid gap-y-12 lg:gap-y-0 items-end">
+          {/* Left Masthead Column */}
+          <div className="col-span-4 md:col-span-5 lg:col-span-8 flex flex-col justify-end lg:pr-8">
+            {/* Eyebrow Metadata */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              className="flex flex-wrap items-center gap-3 mb-6 md:mb-8"
+            >
+              <span className="editorial-label tabular-nums text-[var(--accent)]">
+                00 / Portfolio
+              </span>
+              <span className="h-px w-6 bg-[var(--rule-strong)]" aria-hidden="true" />
+              <span className="editorial-label text-[var(--fg-muted)]">
+                {tagline || '01010000 01010011'}
+              </span>
+            </motion.div>
 
-        {/* Floating orbs */}
-        <div
-          className="absolute top-1/4 left-1/4 w-72 h-72 rounded-full animate-pulse-glow"
-          style={{
-            background: 'radial-gradient(circle, var(--glow-color), transparent 70%)',
-            filter: 'blur(40px)',
-          }}
-        />
-        <div
-          className="absolute bottom-1/3 right-1/4 w-96 h-96 rounded-full animate-float"
-          style={{
-            background: 'radial-gradient(circle, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%)',
-            filter: 'blur(50px)',
-            animationDelay: '2s',
-          }}
-        />
-        <div
-          className="absolute top-1/2 right-1/3 w-56 h-56 rounded-full animate-pulse-glow"
-          style={{
-            background: 'radial-gradient(circle, color-mix(in oklch, var(--accent) 10%, transparent), transparent 70%)',
-            filter: 'blur(35px)',
-            animationDelay: '4s',
-          }}
-        />
+            {/* Primary Display Name */}
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
+              className="editorial-display text-[var(--fg)] mb-6 md:mb-8"
+            >
+              <span className="block">{firstLine}</span>
+              {secondLine && (
+                <span className="block text-[var(--fg)]">{secondLine}</span>
+              )}
+            </motion.h1>
 
-        {/* Subtle grid overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px)`,
-            backgroundSize: '60px 60px',
-          }}
-        />
-      </div>
+            {/* CMS-configured Headline */}
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.14, ease: EASE }}
+              className="font-sans text-lg sm:text-xl md:text-[22px] font-normal leading-snug text-[var(--fg-secondary)] max-w-[44ch] mb-4"
+            >
+              {title}
+            </motion.p>
 
-      {/* Content */}
-      <div className="max-w-4xl mx-auto text-center relative z-10">
-        {tagline && (
+            {/* Optional CMS Introduction / Bio */}
+            {introduction && (
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
+                className="editorial-lead text-[var(--fg-muted)] max-w-[54ch] mb-8 md:mb-10"
+              >
+                {introduction}
+              </motion.p>
+            )}
+
+            {/* Selected CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: introduction ? 0.26 : 0.2, ease: EASE }}
+              className="flex flex-wrap items-center gap-3 pt-2"
+            >
+              <EditorialLinkButton href="/projects" variant="primary">
+                View Work
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+              </EditorialLinkButton>
+
+              <EditorialLinkButton href="/#contact" variant="secondary">
+                Contact
+              </EditorialLinkButton>
+
+              {resumeUrl && (
+                <EditorialLinkButton href={resumeUrl} variant="secondary" external>
+                  Resume
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </EditorialLinkButton>
+              )}
+            </motion.div>
+
+            {/* CMS Social Links (rendered only when populated in Sanity) */}
+            {socialLinks.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.32, ease: EASE }}
+                className="mt-8 pt-6 border-t border-[var(--rule)] flex flex-wrap items-center gap-x-6 gap-y-2"
+              >
+                {socialLinks.map((link) => (
+                  <a
+                    key={link._id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link editorial-label text-[var(--fg-muted)]"
+                  >
+                    {link.label || link.platform}
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                ))}
+              </motion.div>
+            )}
+          </div>
+
+          {/* Right Binary Portrait Column */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-subtle text-sm font-medium text-accent mb-8"
+            transition={{ duration: 0.6, delay: 0.16, ease: EASE }}
+            className="col-span-4 md:col-span-3 lg:col-span-4 max-w-[300px] sm:max-w-[340px] md:max-w-none w-full"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span className="tracking-widest uppercase text-xs">{tagline}</span>
+            <BinaryPortrait
+              image={profileImage}
+              alt={profileImageAlt || `Portrait of ${name}`}
+              name={name}
+            />
           </motion.div>
-        )}
-
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="text-5xl sm:text-7xl lg:text-8xl font-bold mb-6 tracking-tight"
-        >
-          <span className="gradient-text">{name}</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-          className="text-xl sm:text-2xl font-medium text-foreground/70 mb-4"
-        >
-          {title}
-        </motion.p>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.45 }}
-          className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
-        >
-          {bio}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.6 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-        >
-          <Link
-            href="/projects"
-            className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold bg-accent text-accent-foreground glow-accent hover:gap-3 transition-all duration-300 hover:scale-[1.02]"
-          >
-            Explore Projects
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-
-          <Link
-            href="/#contact"
-            className="px-8 py-3.5 rounded-xl font-semibold glass border-accent/30 text-foreground hover:border-accent/60 hover:bg-accent/10 transition-all duration-300"
-          >
-            Get in Touch
-          </Link>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+      {/* Bottom Hairline Metadata Strip */}
+      <div className="editorial-container mt-14 md:mt-20">
+        <div className="border-t border-[var(--rule)] pt-4 flex items-center justify-between gap-4">
+          <span className="editorial-label text-[var(--fg-muted)] tabular-nums">
+            © {new Date().getFullYear()} {name}
+          </span>
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline editorial-label text-[var(--fg-muted)] opacity-60 tracking-[0.18em]"
+          >
+            01000100 · 01000101 · 01010110
+          </span>
+          <a
+            href="#projects"
+            className="editorial-label text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors inline-flex items-center gap-1.5"
+          >
+            Scroll
+            <ArrowDown className="w-3 h-3" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
     </section>
   )
 }

@@ -1,203 +1,251 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import { client } from '@/lib/sanity'
-import { Navigation } from '@/components/Navigation'
-import { ProjectCard } from '@/components/ProjectCard'
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { motion } from 'framer-motion'
+import {
+  client,
+  projectsArchiveMetaQuery,
+  buildProjectsArchiveQuery,
+} from '@/lib/sanity'
+import type { Project, SiteSettings, SocialLink } from '@/lib/types'
+import { Navigation } from '@/components/Navigation'
+import { SiteFooter } from '@/components/layout/SiteFooter'
+import { EditorialContainer } from '@/components/shared/EditorialPrimitives'
+import { ArchiveFilters } from '@/components/projects/ArchiveFilters'
+import { ArchiveProjectCard } from '@/components/projects/ArchiveProjectCard'
 
-const PROJECTS_PER_PAGE = 6
-
-interface Project {
-  _id: string
-  title: string
-  slug: any
-  description: string
-  mainImage?: any
-  technologies: string[]
-  liveUrl?: string
-  githubUrl?: string
-  featured?: boolean
+export const metadata: Metadata = {
+  title: 'Projects — Param Soni',
+  description:
+    'Selected archive of web applications, software engineering builds, and technical case studies.',
 }
 
-export default function ProjectsPage() {
-  const [projects, setProjects] = useState<Project[]>([])
-  const [currentPage, setCurrentPage] = useState(1)
-  const [loading, setLoading] = useState(true)
+const PROJECTS_PER_PAGE = 9
 
-  useEffect(() => {
-    async function fetchProjects() {
-      try {
-        setLoading(true)
-        const data = await client.fetch(`
-          *[_type == "project"] | order(order asc, _createdAt desc) {
-            _id,
-            title,
-            slug,
-            description,
-            mainImage,
-            technologies,
-            liveUrl,
-            githubUrl,
-            featured
-          }
-        `)
-        setProjects(data)
-      } catch (error) {
-        console.error('Error fetching projects:', error)
-      } finally {
-        setLoading(false)
-      }
+interface ArchiveMeta {
+  settings: Pick<SiteSettings, 'name' | 'email' | 'resumeUrl' | 'githubUrl' | 'linkedinUrl'> | null
+  socialLinks: SocialLink[]
+  totalArchiveCount: number
+  categories: string[]
+}
+
+interface ArchiveResults {
+  items: Project[]
+  filteredCount: number
+}
+
+interface ProjectsPageProps {
+  searchParams: Promise<{
+    q?: string
+    category?: string
+    sort?: string
+    page?: string
+  }>
+}
+
+function buildPageHref(
+  page: number,
+  q: string,
+  category: string,
+  sort: string
+): string {
+  const params = new URLSearchParams()
+  if (q) params.set('q', q)
+  if (category) params.set('category', category)
+  if (sort && sort !== 'order') params.set('sort', sort)
+  if (page > 1) params.set('page', String(page))
+  const qs = params.toString()
+  return qs ? `/projects?${qs}` : '/projects'
+}
+
+export default async function ProjectsPage({ searchParams }: ProjectsPageProps) {
+  const resolved = await searchParams
+  const q = (resolved.q ?? '').trim()
+  const category = (resolved.category ?? '').trim()
+  const sort =
+    resolved.sort === 'newest' || resolved.sort === 'title' ? resolved.sort : 'order'
+  const rawPage = Number.parseInt(resolved.page ?? '1', 10)
+  const currentPage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1
+  const start = (currentPage - 1) * PROJECTS_PER_PAGE
+  const end = start + PROJECTS_PER_PAGE
+
+  const query = buildProjectsArchiveQuery(sort)
+
+  let meta: ArchiveMeta = {
+    settings: null,
+    socialLinks: [],
+    totalArchiveCount: 0,
+    categories: [],
+  }
+  let results: ArchiveResults = { items: [], filteredCount: 0 }
+
+  try {
+    const [fetchedMeta, fetchedResults] = await Promise.all([
+      client.fetch<ArchiveMeta>(projectsArchiveMetaQuery),
+      client.fetch<ArchiveResults>(query, {
+        q,
+        qPattern: `*${q}*`,
+        category,
+        start,
+        end,
+      }),
+    ])
+    meta = {
+      settings: fetchedMeta?.settings ?? null,
+      socialLinks: fetchedMeta?.socialLinks ?? [],
+      totalArchiveCount: fetchedMeta?.totalArchiveCount ?? 0,
+      categories: (fetchedMeta?.categories ?? []).filter(Boolean).sort(),
     }
-
-    fetchProjects()
-  }, [])
-
-  const totalPages = Math.ceil(projects.length / PROJECTS_PER_PAGE)
-  const startIndex = (currentPage - 1) * PROJECTS_PER_PAGE
-  const endIndex = startIndex + PROJECTS_PER_PAGE
-  const currentProjects = projects.slice(startIndex, endIndex)
-
-  const handlePreviousPage = () => {
-    setCurrentPage((prev) => Math.max(1, prev - 1))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    results = {
+      items: fetchedResults?.items ?? [],
+      filteredCount: fetchedResults?.filteredCount ?? 0,
+    }
+  } catch (error) {
+    console.error('Error fetching projects archive:', error)
   }
 
-  const handleNextPage = () => {
-    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const ownerName = meta.settings?.name || 'Param Soni'
+  const totalPages = Math.max(1, Math.ceil(results.filteredCount / PROJECTS_PER_PAGE))
+  const hasActiveFilters = Boolean(q || category || sort !== 'order')
+  const isSolo = results.items.length === 1 && results.filteredCount === 1
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col">
+      <Navigation
+        brandName={ownerName}
+        resumeUrl={meta.settings?.resumeUrl}
+        email={meta.settings?.email}
+      />
 
-      <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-16 text-center"
-          >
-            <h1 className="text-4xl sm:text-5xl font-bold mb-4 text-foreground">
-              <span className="gradient-text">Projects</span>
-            </h1>
-            <p className="text-base text-muted-foreground max-w-xl mx-auto">
-              Explore my portfolio of innovative projects showcasing full-stack development,
-              AI/ML applications, and creative problem-solving.
-            </p>
-            <div className="w-16 h-1 bg-accent rounded-full mt-6 mx-auto glow-accent" />
-          </motion.div>
-
-          {/* Loading State */}
-          {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <div
-                className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin"
-                style={{ boxShadow: '0 0 12px var(--glow-color)' }}
-              />
-            </div>
-          ) : projects.length === 0 ? (
-            // Empty State
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col items-center justify-center py-20 text-center"
-            >
-              <p className="text-lg text-muted-foreground mb-4">No projects found yet.</p>
-              <p className="text-sm text-muted-foreground">Check back soon for updates!</p>
-            </motion.div>
-          ) : (
-            <>
-              {/* Projects Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                {currentProjects.map((project, index) => (
-                  <ProjectCard
-                    key={project._id}
-                    title={project.title}
-                    description={project.description}
-                    image={project.mainImage}
-                    technologies={project.technologies || []}
-                    liveUrl={project.liveUrl}
-                    githubUrl={project.githubUrl}
-                    featured={project.featured}
-                    index={index}
-                  />
-                ))}
+      <main className="flex-1 pt-28 md:pt-36 pb-20 md:pb-28">
+        <EditorialContainer>
+          {/* Editorial Archive Masthead */}
+          <header className="mb-10 md:mb-14 editorial-grid gap-y-6 items-end">
+            <div className="col-span-4 md:col-span-5 lg:col-span-8">
+              <div className="flex items-center gap-2.5 mb-5">
+                <span className="editorial-label tabular-nums text-[var(--accent)]">
+                  01 / Archive
+                </span>
+                <span className="h-px w-6 bg-[var(--rule-strong)]" aria-hidden="true" />
+                <span className="editorial-label text-[var(--fg-muted)] tabular-nums">
+                  {results.filteredCount}{' '}
+                  {results.filteredCount === 1 ? 'Project' : 'Projects'}
+                </span>
               </div>
+              <h1 className="editorial-page-title text-[var(--fg)]">
+                Projects
+              </h1>
+            </div>
 
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="flex items-center justify-between pt-12 border-t border-border/30"
+            <div className="col-span-4 md:col-span-3 lg:col-span-4 lg:pb-1">
+              <p className="text-sm sm:text-base leading-relaxed text-[var(--fg-secondary)] max-w-[40ch]">
+                An index of published applications, engineering builds, and technical
+                experiments fetched directly from Sanity.
+              </p>
+            </div>
+          </header>
+
+          {/* Data-driven Filters (search + optional categories + optional sort) */}
+          <ArchiveFilters
+            initialQuery={q}
+            initialCategory={category}
+            initialSort={sort}
+            categories={meta.categories}
+            totalArchiveCount={meta.totalArchiveCount}
+            hasActiveFilters={hasActiveFilters}
+          />
+
+          {/* Results */}
+          {results.items.length === 0 ? (
+            <div className="border-t border-b border-[var(--rule)] py-16 md:py-24 text-center">
+              <p className="font-display text-2xl font-medium text-[var(--fg)] mb-3">
+                {hasActiveFilters
+                  ? 'No projects match your current filters.'
+                  : 'No projects have been published yet.'}
+              </p>
+              <p className="text-sm text-[var(--fg-muted)] mb-6">
+                {hasActiveFilters
+                  ? 'Try adjusting your search query or clearing active filters.'
+                  : 'Check back soon as new builds are published in Sanity Studio.'}
+              </p>
+              {hasActiveFilters && (
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center px-5 py-2.5 rounded-[2px] border border-[var(--rule-strong)] editorial-label text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                 >
-                  <button
-                    onClick={handlePreviousPage}
-                    disabled={currentPage === 1}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl glass text-foreground hover:border-accent/40 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                    Previous
-                  </button>
+                  Reset Filters
+                </Link>
+              )}
+            </div>
+          ) : isSolo ? (
+            <ArchiveProjectCard
+              project={results.items[0]}
+              index={0}
+              variant="solo"
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-12">
+              {results.items.map((project, index) => (
+                <ArchiveProjectCard
+                  key={project._id}
+                  project={project}
+                  index={start + index}
+                  variant="grid"
+                />
+              ))}
+            </div>
+          )}
 
-                  <div className="flex items-center gap-2">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                      <button
-                        key={page}
-                        onClick={() => {
-                          setCurrentPage(page)
-                          window.scrollTo({ top: 0, behavior: 'smooth' })
-                        }}
-                        className={`w-10 h-10 rounded-xl font-medium transition-all ${
-                          page === currentPage
-                            ? 'bg-accent text-accent-foreground glow-accent'
-                            : 'glass text-foreground hover:border-accent/40'
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    onClick={handleNextPage}
-                    disabled={currentPage === totalPages}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl glass text-foreground hover:border-accent/40 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  >
-                    Next
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </motion.div>
+          {/* Server-side Pagination */}
+          {totalPages > 1 && (
+            <nav
+              aria-label="Archive pagination"
+              className="mt-16 pt-8 border-t border-[var(--rule)] flex flex-wrap items-center justify-between gap-4"
+            >
+              {currentPage > 1 ? (
+                <Link
+                  href={buildPageHref(currentPage - 1, q, category, sort)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[2px] border border-[var(--rule-strong)] editorial-label text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  Previous
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[2px] border border-[var(--rule)] editorial-label text-[var(--fg-muted)] opacity-50">
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  Previous
+                </span>
               )}
 
-              {/* Page Info */}
-              <div className="mt-8 text-center">
-                <p className="text-sm text-muted-foreground">
-                  Showing {startIndex + 1} to {Math.min(endIndex, projects.length)} of{' '}
-                  {projects.length} projects
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+              <p className="editorial-label tabular-nums text-[var(--fg-muted)]">
+                Page {currentPage} of {totalPages}
+              </p>
 
-      {/* Footer */}
-      <footer className="border-t border-border/30 py-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto text-center text-sm text-muted-foreground">
-          <p>
-            © {new Date().getFullYear()}{' '}
-            <span className="gradient-text font-medium">Param Hiren Soni</span>
-            . All rights reserved.
-          </p>
-        </div>
-      </footer>
+              {currentPage < totalPages ? (
+                <Link
+                  href={buildPageHref(currentPage + 1, q, category, sort)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[2px] border border-[var(--rule-strong)] editorial-label text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                >
+                  Next
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[2px] border border-[var(--rule)] editorial-label text-[var(--fg-muted)] opacity-50">
+                  Next
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              )}
+            </nav>
+          )}
+        </EditorialContainer>
+      </main>
+
+      <SiteFooter
+        name={ownerName}
+        email={meta.settings?.email}
+        githubUrl={meta.settings?.githubUrl}
+        linkedinUrl={meta.settings?.linkedinUrl}
+        socialLinks={meta.socialLinks}
+      />
     </div>
   )
 }
