@@ -1140,4 +1140,12 @@ This section tracks all decisions, changes, verified facts, and phase-by-phase p
   - Validated: `pnpm install --frozen-lockfile` **PASS**, `pnpm typecheck` **PASS**, `pnpm lint` **PASS** (0 warnings), `pnpm build` **PASS** (12/12 routes), live HTTP smoke tests **11/11 PASS** (including `404` invalid slug, `503` unconfigured webhook, zero Resend/draft leaks).
   - Created [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md) with **`<CONDITIONAL GO>`** recommendation. Flagged that `git branch --show-current` currently reports `main` (commit `e4253d5` exists on `main`).
   - No `git commit`, `merge`, `push`, or production deployment executed. Waiting for user approval.
+- **Phase 12 (Complete Project Inventory, Sanity Population & Showcase Polish):**
+  - Audited all 24 public repos on `github.com/paramsoni99` and all Sanity `project` docs (`perspective: 'raw'`).
+  - Added additive category/status choices (`web-app`, `quantum-ml`, `systems`, `prototype`, `research`, `academic`) in [sanity/schemas/project.ts](sanity/schemas/project.ts) and [lib/types.ts](lib/types.ts).
+  - Created [lib/project-labels.ts](lib/project-labels.ts) and editorial missing-image fallback [components/projects/ProjectPlaceholderPlate.tsx](components/projects/ProjectPlaceholderPlate.tsx), wired into `ArchiveFilters`, `ArchiveProjectCard`, `SelectedProjects`, and `/projects/[slug]`.
+  - Preserved published **Cloud Nest** (`2086fe28-6c76-4580-9348-85943fc90453`, `featured: false`) and the 4 Phase 8.6 drafts untouched.
+  - Created **6 new verified project drafts** (`drafts.proj-nova-air`, `drafts.proj-es-asl-sign-lang`, `drafts.proj-mystudyspace`, `drafts.proj-autovista-rentals`, `drafts.proj-studio-ashoka`, `drafts.proj-livesmart`) — all `featured: false`, awaiting genuine `mainImage` screenshots before publishing.
+  - Documented 4 unverified/missing-public-repo projects honestly (**Pink Quantum ML**, **ASTRAEA/HexaHackers 404**, **SkillSwap**, **Flora Foundation EPICS**) without creating fake records or assuming Pink Quantum ML == Quantum Fraud Detection.
+  - Created [PROJECT_INVENTORY_REPORT.md](PROJECT_INVENTORY_REPORT.md). No commit, merge, push, or deploy performed. Waiting for user review.
 

@@ -155,14 +155,17 @@ export const projectSchema: SchemaTypeDefinition = {
       group: 'meta',
       options: {
         list: [
-          { title: 'Full-Stack', value: 'full-stack' },
+          { title: 'Cloud / Full-Stack', value: 'full-stack' },
+          { title: 'Web Applications', value: 'web-app' },
           { title: 'Frontend', value: 'frontend' },
           { title: 'Backend', value: 'backend' },
-          { title: 'AI / ML', value: 'ai-ml' },
+          { title: 'AI / Machine Learning', value: 'ai-ml' },
+          { title: 'Research / Quantum Computing', value: 'quantum-ml' },
+          { title: 'Systems / Engineering', value: 'systems' },
           { title: 'Mobile', value: 'mobile' },
           { title: 'Tooling', value: 'tooling' },
           { title: 'Open Source', value: 'open-source' },
-          { title: 'Academic / Exploratory', value: 'academic' },
+          { title: 'Academic / Hackathon', value: 'academic' },
           { title: 'Other', value: 'other' },
         ],
       },
@@ -175,6 +178,9 @@ export const projectSchema: SchemaTypeDefinition = {
       options: {
         list: [
           { title: 'Completed', value: 'completed' },
+          { title: 'Prototype', value: 'prototype' },
+          { title: 'Research', value: 'research' },
+          { title: 'Academic', value: 'academic' },
           { title: 'In Progress', value: 'in-progress' },
           { title: 'Archived', value: 'archived' },
           { title: 'Concept', value: 'concept' },

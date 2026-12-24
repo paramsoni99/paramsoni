@@ -67,7 +67,14 @@ export interface Project {
   featured?: boolean
   order?: number
   category?: string
-  status?: 'completed' | 'in-progress' | 'archived' | 'concept'
+  status?:
+    | 'completed'
+    | 'prototype'
+    | 'research'
+    | 'academic'
+    | 'in-progress'
+    | 'archived'
+    | 'concept'
   role?: string
   teamInfo?: string
   startDate?: string

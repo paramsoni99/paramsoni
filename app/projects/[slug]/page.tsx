@@ -2,12 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Play } from 'lucide-react'
-import {
-  client,
-  urlFor,
-  projectSlugsQuery,
-  caseStudyPageQuery,
-} from '@/lib/sanity'
+import { urlFor, projectSlugsQuery, caseStudyPageQuery, client } from '@/lib/sanity'
+import { formatProjectCategory, formatProjectStatus } from '@/lib/project-labels'
+import { ProjectPlaceholderPlate } from '@/components/projects/ProjectPlaceholderPlate'
 import type { Project, SiteSettings, SocialLink } from '@/lib/types'
 import { Navigation } from '@/components/Navigation'
 import { SiteFooter } from '@/components/layout/SiteFooter'
@@ -152,9 +149,11 @@ export default async function ProjectCaseStudyPage({
 
   const metadataItems: Array<{ label: string; value: string }> = []
   if (project.role) metadataItems.push({ label: 'Role', value: project.role })
-  if (project.category) metadataItems.push({ label: 'Category', value: project.category })
-  if (project.status) metadataItems.push({ label: 'Status', value: project.status })
-  if (project.teamInfo) metadataItems.push({ label: 'Team', value: project.teamInfo })
+  if (project.category)
+    metadataItems.push({ label: 'Category', value: formatProjectCategory(project.category) })
+  if (project.status)
+    metadataItems.push({ label: 'Status', value: formatProjectStatus(project.status) })
+  if (project.teamInfo) metadataItems.push({ label: 'Collaborators', value: project.teamInfo })
   if (timeline) metadataItems.push({ label: 'Timeline', value: timeline })
 
   const related = (data?.relatedProjects ?? []).filter(
@@ -326,7 +325,7 @@ export default async function ProjectCaseStudyPage({
                     <>
                       <span className="h-px w-5 bg-[var(--rule-strong)]" aria-hidden="true" />
                       <span className="editorial-label text-[var(--fg-muted)]">
-                        {project.category}
+                        {formatProjectCategory(project.category)}
                       </span>
                     </>
                   )}
@@ -388,23 +387,28 @@ export default async function ProjectCaseStudyPage({
           )}
 
           {/* Main Project Visual */}
-          {mainImageUrl && (
-            <figure className="mb-14 md:mb-20">
-              <div className="w-full overflow-hidden rounded-[2px] border border-[var(--rule)] bg-[var(--surface)] aspect-[16/10] flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+          <figure className="mb-14 md:mb-20">
+            <div className="w-full overflow-hidden rounded-[2px] border border-[var(--rule)] bg-[var(--surface)] aspect-[16/10] flex items-center justify-center">
+              {mainImageUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={mainImageUrl}
                   alt={project.mainImage?.alt || project.title}
                   className="w-full h-full object-contain"
                 />
-              </div>
-              {project.mainImage?.alt && (
-                <figcaption className="mt-2.5 editorial-label text-[var(--fg-muted)]">
-                  FIG. 00 — {project.mainImage.alt}
-                </figcaption>
+              ) : (
+                <ProjectPlaceholderPlate
+                  title={project.title}
+                  category={project.category}
+                />
               )}
-            </figure>
-          )}
+            </div>
+            {project.mainImage?.alt && (
+              <figcaption className="mt-2.5 editorial-label text-[var(--fg-muted)]">
+                FIG. 00 — {project.mainImage.alt}
+              </figcaption>
+            )}
+          </figure>
 
           {/* Dynamic Case-Study Sections (pure indexed render) */}
           {sections.map((section, idx) => (

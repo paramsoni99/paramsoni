@@ -2,7 +2,9 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react'
 import type { Project } from '@/lib/types'
 import { urlFor } from '@/lib/sanity'
+import { formatProjectCategory, formatProjectStatus } from '@/lib/project-labels'
 import { EditorialTag } from '@/components/shared/EditorialPrimitives'
+import { ProjectPlaceholderPlate } from '@/components/projects/ProjectPlaceholderPlate'
 import { Reveal } from '@/components/shared/Reveal'
 
 interface ArchiveProjectCardProps {
@@ -50,9 +52,11 @@ export function ArchiveProjectCard({
                   className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center editorial-label text-[var(--fg-muted)]">
-                  No cover image
-                </div>
+                <ProjectPlaceholderPlate
+                  title={project.title}
+                  category={project.category}
+                  index={index}
+                />
               )}
             </div>
           </div>
@@ -62,7 +66,13 @@ export function ArchiveProjectCard({
             <div>
               {(project.category || project.role || project.status) && (
                 <p className="editorial-label text-[var(--fg-muted)] mb-3">
-                  {[project.category, project.role, project.status].filter(Boolean).join(' · ')}
+                  {[
+                    formatProjectCategory(project.category),
+                    project.role,
+                    formatProjectStatus(project.status),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               )}
               <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--fg)] mb-4">
@@ -136,11 +146,15 @@ export function ArchiveProjectCard({
         <div className="flex items-center justify-between gap-2 mb-3">
           <span className="editorial-label tabular-nums text-[var(--fg-muted)]">
             {indexLabel}
-            {project.category ? ` / ${project.category}` : ''}
+            {project.category ? ` / ${formatProjectCategory(project.category)}` : ''}
           </span>
-          {project.featured && (
+          {project.featured ? (
             <span className="editorial-label text-[var(--accent)]">Featured</span>
-          )}
+          ) : project.status && project.status !== 'completed' ? (
+            <span className="editorial-label text-[var(--fg-muted)]">
+              {formatProjectStatus(project.status)}
+            </span>
+          ) : null}
         </div>
 
         {/* Cover Image */}
@@ -153,9 +167,11 @@ export function ArchiveProjectCard({
               className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center editorial-label text-[var(--fg-muted)]">
-              No cover image
-            </div>
+            <ProjectPlaceholderPlate
+              title={project.title}
+              category={project.category}
+              index={index}
+            />
           )}
         </div>
 

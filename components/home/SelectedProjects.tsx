@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react'
 import type { Project } from '@/lib/types'
 import { urlFor } from '@/lib/sanity'
+import { formatProjectCategory } from '@/lib/project-labels'
+import { ProjectPlaceholderPlate } from '@/components/projects/ProjectPlaceholderPlate'
 import {
   EditorialContainer,
   EditorialTag,
@@ -98,7 +100,7 @@ export function SelectedProjects({
                       </span>
                       {project.category && (
                         <span className="editorial-label text-[var(--fg-muted)] lg:hidden">
-                          {project.category}
+                          {formatProjectCategory(project.category)}
                         </span>
                       )}
                     </div>
@@ -124,9 +126,11 @@ export function SelectedProjects({
                               className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center editorial-label text-[var(--fg-muted)]">
-                              No preview image
-                            </div>
+                            <ProjectPlaceholderPlate
+                              title={project.title}
+                              category={project.category}
+                              index={index}
+                            />
                           )}
                         </Link>
                       ) : (
@@ -139,9 +143,11 @@ export function SelectedProjects({
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center editorial-label text-[var(--fg-muted)]">
-                              No preview image
-                            </div>
+                            <ProjectPlaceholderPlate
+                              title={project.title}
+                              category={project.category}
+                              index={index}
+                            />
                           )}
                         </div>
                       )}
@@ -157,7 +163,9 @@ export function SelectedProjects({
                       <div>
                         {(project.category || project.role) && (
                           <p className="editorial-label text-[var(--accent)] mb-3 hidden lg:block">
-                            {[project.category, project.role].filter(Boolean).join(' · ')}
+                            {[formatProjectCategory(project.category), project.role]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </p>
                         )}
                         <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)] mb-3">

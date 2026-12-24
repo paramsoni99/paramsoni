@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
+import { formatProjectCategory } from '@/lib/project-labels'
 import { cn } from '@/lib/utils'
 
 interface ArchiveFiltersProps {
@@ -12,13 +13,6 @@ interface ArchiveFiltersProps {
   categories: string[]
   totalArchiveCount: number
   hasActiveFilters: boolean
-}
-
-function formatCategory(value: string): string {
-  return value
-    .split('-')
-    .map((part) => (part.length > 0 ? part[0].toUpperCase() + part.slice(1) : part))
-    .join(' ')
 }
 
 export function ArchiveFilters({
@@ -167,7 +161,7 @@ export function ArchiveFilters({
                     : 'border-[var(--rule)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--rule-strong)]'
                 )}
               >
-                {formatCategory(cat)}
+                {formatProjectCategory(cat)}
               </button>
             )
           })}
